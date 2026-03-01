@@ -1,0 +1,170 @@
+[33mcommit d0f245b5080db5747d9422e200f7af0f290f97da[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mnew-update[m[33m, [m[1;32mupdate-branch[m[33m, [m[1;32mmain[m[33m)[m
+Author: Yash Wawre <yashwantwawre007@gmail.com>
+Date:   Sun Mar 1 11:44:52 2026 +0530
+
+    updated code
+
+[1mdiff --git a/pom.xml b/pom.xml[m
+[1mindex e9a4129..7b812cf 100644[m
+[1m--- a/pom.xml[m
+[1m+++ b/pom.xml[m
+[36m@@ -81,8 +81,25 @@[m
+ 			<artifactId>spring-boot-starter-webmvc-test</artifactId>[m
+ 			<scope>test</scope>[m
+ 		</dependency>[m
+[32m+[m		[32m<dependency>[m
+[32m+[m[32m    <groupId>org.springframework.boot</groupId>[m
+[32m+[m[32m    <artifactId>spring-boot-starter-validation</artifactId>[m
+[32m+[m[32m</dependency>[m
+[32m+[m[32m<dependency>[m
+[32m+[m[32m    <groupId>org.springframework.boot</groupId>[m
+[32m+[m[32m    <artifactId>spring-boot-starter-oauth2-client</artifactId>[m
+[32m+[m[32m</dependency>[m
+[32m+[m[32m<dependency>[m
+[32m+[m[32m    <groupId>com.mysql</groupId>[m
+[32m+[m[32m    <artifactId>mysql-connector-j</artifactId>[m
+[32m+[m[32m    <scope>runtime</scope>[m
+[32m+[m[32m</dependency>[m
+[32m+[m[32m<dependency>[m
+[32m+[m[32m    <groupId>com.google.api-client</groupId>[m
+[32m+[m[32m    <artifactId>google-api-client</artifactId>[m
+[32m+[m[32m    <version>2.2.0</version>[m
+[32m+[m[32m</dependency>[m
+ 	</dependencies>[m
+[31m-[m
+ 	<build>[m
+ 		<plugins>[m
+ 			<plugin>[m
+[1mdiff --git a/src/main/java/com/example/jobTracker/config/SecurityConfig.java b/src/main/java/com/example/jobTracker/config/SecurityConfig.java[m
+[1mindex 633fef8..f8ef9b8 100644[m
+[1m--- a/src/main/java/com/example/jobTracker/config/SecurityConfig.java[m
+[1m+++ b/src/main/java/com/example/jobTracker/config/SecurityConfig.java[m
+[36m@@ -1,6 +1,4 @@[m
+[31m-// file: src/main/java/com/example/jobTracker/config/SecurityConfig.java[m
+[31m-[m
+[31m-package com.example.jobTracker.config; // <--- ye line bahut important hai[m
+[32m+[m[32mpackage com.example.jobTracker.config;[m
+ [m
+ import org.springframework.context.annotation.Configuration;[m
+ import org.springframework.security.config.annotation.web.builders.HttpSecurity;[m
+[36m@@ -17,21 +15,19 @@[m [mpublic class SecurityConfig {[m
+         http[m
+             .csrf(csrf -> csrf.disable())[m
+             .authorizeHttpRequests(auth -> auth[m
+[31m-                .requestMatchers("/login", "/register").permitAll()[m
+[31m-                .requestMatchers("/dashboard", "/profile", "/applications").hasRole("USER")[m
+[31m-                .anyRequest().authenticated()[m
+[31m-            )[m
+[31m-            .formLogin(form -> form[m
+[31m-            	    .loginPage("/login")[m
+[31m-            	    .usernameParameter("email") // <--- important[m
+[31m-            	    .passwordParameter("password")[m
+[31m-            	    .defaultSuccessUrl("/dashboard", true)[m
+[32m+[m[41m            [m	[32m    .requestMatchers("/login", "/oauth2/**").permitAll()[m
+[32m+[m[41m            [m	[32m    .requestMatchers("/dashboard", "/profile", "/applications").authenticated()[m
+[32m+[m[41m            [m	[32m    .anyRequest().authenticated()[m
+             	)[m
+[32m+[m[32m            .oauth2Login(oauth -> oauth[m
+[32m+[m[32m                .loginPage("/login")               // custom login page[m
+[32m+[m[32m                .defaultSuccessUrl("/dashboard", true)[m
+[32m+[m[32m                .failureUrl("/login?error")[m
+[32m+[m[32m            )[m
+             .logout(logout -> logout[m
+                 .logoutSuccessUrl("/login?logout")[m
+                 .permitAll()[m
+             );[m
+[31m-       [m
+ [m
+         return http.build();[m
+     }[m
+[1mdiff --git a/src/main/java/com/example/jobTracker/config/WebConfig.java b/src/main/java/com/example/jobTracker/config/WebConfig.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..7877922[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/example/jobTracker/config/WebConfig.java[m
+[36m@@ -0,0 +1,15 @@[m
+[32m+[m[32mpackage com.example.jobTracker.config;[m
+[32m+[m
+[32m+[m[32mimport org.springframework.context.annotation.Configuration;[m
+[32m+[m[32mimport org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;[m
+[32m+[m[32mimport org.springframework.web.servlet.config.annotation.WebMvcConfigurer;[m
+[32m+[m
+[32m+[m[32m@Configuration[m
+[32m+[m[32mpublic class WebConfig implements WebMvcConfigurer {[m
+[32m+[m
+[32m+[m[32m    @Override[m
+[32m+[m[32m    public void addResourceHandlers(ResourceHandlerRegistry registry) {[m
+[32m+[m[32m        registry.addResourceHandler("/uploads/**")[m
+[32m+[m[32m                .addResourceLocations("file:uploads/");[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/example/jobTracker/controller/AuthController.java b/src/main/java/com/example/jobTracker/controller/AuthController.java[m
+[1mindex 7dd4a17..950124b 100644[m
+[1m--- a/src/main/java/com/example/jobTracker/controller/AuthController.java[m
+[1m+++ b/src/main/java/com/example/jobTracker/controller/AuthController.java[m
+[36m@@ -1,51 +1,290 @@[m
+ package com.example.jobTracker.controller;[m
+ [m
+[32m+[m[32mimport com.example.jobTracker.model.Application;[m
+ import com.example.jobTracker.model.User;[m
+[32m+[m[32mimport com.example.jobTracker.repository.ApplicationRepository;[m
+ import com.example.jobTracker.repository.UserRepository;[m
+[32m+[m[32mimport com.example.jobTracker.service.UserService;[m
+[32m+[m
+[32m+[m[32mimport jakarta.validation.Valid;[m
+[32m+[m
+[32m+[m[32mimport java.io.IOException;[m
+[32m+[m[32mimport java.nio.file.Files;[m
+[32m+[m[32mimport java.nio.file.Path;[m
+[32m+[m[32mimport java.nio.file.Paths;[m
+[32m+[m[32mimport java.security.Principal;[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m[32mimport java.util.UUID;[m
+[32m+[m
+ import org.springframework.beans.factory.annotation.Autowired;[m
+[32m+[m[32mimport org.springframework.core.io.ClassPathResource;[m
+[32m+[m[32mimport org.springframework.security.core.Authentication;   // ✅ CORRECT ONE[m
+[32m+[m[32mimport org.springframework.security.core.annotation.AuthenticationPrincipal;[m
+ import org.springframework.security.crypto.password.PasswordEncoder;[m
+[32m+[m[32mimport org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;[m
+[32m+[m[32mimport org.springframework.security.oauth2.core.user.OAuth2User;[m
+ import org.springframework.stereotype.Controller;[m
+ import org.springframework.ui.Model;[m
+ import org.springframework.web.bind.annotation.*;[m
+[32m+[m[32mimport org.springframework.web.multipart.MultipartFile;[m
+[32m+[m[32mimport org.springframework.web.servlet.mvc.support.RedirectAttributes;[m
+ [m
+ @Controller[m
+ public class AuthController {[m
+ [m
+[32m+[m[32m    private final UserService userService;[m
+[32m+[m[32m    private final ApplicationRepository applicationRepository;[m
+[32m+[m
+     @Autowired[m
+     private UserRepository userRepository;[m
+ [m
+     @Autowired[m
+     private PasswordEncoder passwordEncoder;[m
+ [m
+[32m+[m[32m    public AuthController(UserService userService, ApplicationRepository applicationRepository) {[m
+[32m+[m[32m        this.userService = userService;[m
+[32m+[m[32m        this.applicationRepository = applicationRepository;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    // -------------------- LOGIN & DASHBOARD --------------------[m
+     @GetMapping("/login")[m
+     public String login() {[m
+         return "login";[m
+     }[m
+ [m
+[31m-    @GetMapping("/register")[m
+[31m-    public String register(Model model) {[m
+[31m-        model.addAttribute("user", new User());[m
+[31m-        return "register";[m
+[31m-    }[m
+[32m+[m[32m    @GetMapping("/dashboard")[m
+[32m+[m[32m    public String dashboard(Model model,@AuthenticationPrincipal OAuth2User principal) {[m
+ [m
+[31m-    @PostMapping("/register")[m
+[31m-    public String registerUser(@ModelAttribute User user) {[m
+[31

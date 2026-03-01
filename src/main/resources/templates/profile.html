@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Profile</title>
+</head>
+<body>
+
+<h2>My Profile</h2><img th:src="${user.imagePath != null ? user.imagePath : '/images/default.png'}"
+     width="120" height="120" />
+
+<!-- Default Image -->
+
+<form action="/profile/update" method="post" enctype="multipart/form-data">
+
+    <input type="text" name="name" th:value="${user.name}" />
+
+    <input type="file" name="image" />
+
+    <button type="submit">Update Profile</button>
+
+</form>
+<br>
+<a href="/dashboard">Back to Dashboard</a>
+
+</body>
+</html>

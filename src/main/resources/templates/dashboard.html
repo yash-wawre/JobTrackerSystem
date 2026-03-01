@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>JobTracker Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Chart -->
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: #fff !important;
+            font-size: 1.5rem;
+        }
+
+        .nav-link {
+            color: #fff !important;
+            font-weight: 500;
+            margin-right: 15px;
+        }
+
+        .nav-link:hover {
+            color: #ffc107 !important;
+        }
+
+        .btn-logout {
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        /* STAT CARDS */
+        .card-stat {
+            border-radius: 15px;
+            padding: 25px 20px;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+        }
+
+        .card-stat:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+        .card-stat i {
+            font-size: 2rem;
+            margin-top: 10px;
+        }
+
+        /* Welcome card */
+        .welcome-card {
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            background: #fff;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .welcome-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Platform cards */
+        .platform-card {
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+        }
+
+        .platform-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+        }
+
+        .platform-card img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        .platform-card h6 {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .platform-card p {
+            margin: 2px 0;
+            font-weight: 500;
+        }
+
+        .section-title {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+canvas {
+    height: 250px !important;
+}
+
+
+        @media(max-width: 991px){
+            .welcome-card {
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark px-4">
+    <a class="navbar-brand" href="#">JobTracker</a>
+    <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/dashboard}">Home</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/applications}">Applications</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/profile}">Profile</a>
+            </li>
+            <li class="nav-item">
+                <a class="btn btn-warning btn-logout ms-3" th:href="@{/logout}">Logout</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<!-- MAIN DASHBOARD -->
+<div class="container mt-5">
+    <div class="row g-4">
+
+        <!-- Left: Stats Cards -->
+        <div class="col-lg-8">
+            <div class="row g-4">
+
+                <!-- Total Applications -->
+                <div class="col-md-6">
+                    <div class="card-stat bg-primary">
+                        <h6>Total Applications</h6>
+                        <h3 th:text="${total}">0</h3>
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+                </div>
+
+                <!-- Pending Applications -->
+                <div class="col-md-6">
+                    <div class="card-stat bg-warning text-dark">
+                        <h6>Pending</h6>
+                        <h3 th:text="${pending}">0</h3>
+                        <i class="bi bi-clock"></i>
+                    </div>
+                </div>
+
+                <!-- Rejected Applications -->
+                <div class="col-md-6">
+                    <div class="card-stat bg-danger">
+                        <h6>Rejected</h6>
+                        <h3 th:text="${rejected}">0</h3>
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+                </div>
+
+                <!-- Response Received -->
+                <div class="col-md-6">
+                    <div class="card-stat bg-success">
+                        <h6>Response Received</h6>
+                        <h3 th:text="${response}">0</h3>
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Right: Welcome Box -->
+        <div class="col-lg-4">
+           <!-- Dashboard welcome card -->
+<div class="welcome-card">
+    <img th:src="${user.imagePath != null ? user.imagePath : '/images/default.png'}"
+     width="120" height="120" />
+    <p>Welcome, <span th:text="${user.name != null ? user.name : 'Guest'}"></span> 👋</p>
+</div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Platform Stats -->
+<div class="container mt-5">
+    <h5 class="section-title">Platform Stats</h5>
+    <div class="row g-4">
+
+        <!-- LinkedIn -->
+        <div class="col-md-3">
+            <div class="platform-card">
+                <img src="/images/linkedin.png" alt="LinkedIn">
+                <h6>LinkedIn</h6>
+                <p>Applied: <span th:text="${linkedinApplied}">0</span></p>
+                <p>Response: <span th:text="${linkedinResponse}">0</span></p>
+                <p>Rejected: <span th:text="${linkedinRejected}">0</span></p>
+            </div>
+        </div>
+
+        <!-- Indeed -->
+        <div class="col-md-3">
+            <div class="platform-card">
+                <img src="/images/Indeed.png" alt="Indeed">
+                <h6>Indeed</h6>
+                <p>Applied: <span th:text="${indeedApplied}">0</span></p>
+                <p>Response: <span th:text="${indeedResponse}">0</span></p>
+                <p>Rejected: <span th:text="${indeedRejected}">0</span></p>
+            </div>
+        </div>
+
+        <!-- Naukri -->
+        <div class="col-md-3">
+            <div class="platform-card">
+                <img src="/images/Nokri.png" alt="Naukri">
+                <h6>Naukri</h6>
+                <p>Applied: <span th:text="${naukriApplied}">0</span></p>
+                <p>Response: <span th:text="${naukriResponse}">0</span></p>
+                <p>Rejected: <span th:text="${naukriRejected}">0</span></p>
+            </div>
+        </div>
+
+        <!-- Other -->
+        <div class="col-md-3">
+            <div class="platform-card">
+                <img src="/images/Other.png" alt="Other">
+                <h6>Other</h6>
+                <p>Applied: <span th:text="${otherApplied}">0</span></p>
+                <p>Response: <span th:text="${otherResponse}">0</span></p>
+                <p>Rejected: <span th:text="${otherRejected}">0</span></p>
+            </div>
+        </div>
+
+    </div>
+</div>
+<div class="container mt-5 mb-5">
+    <h5 class="section-title mb-4 text-center">Application Overview</h5>
+
+    <div class="row g-4 justify-content-center">
+
+        <!-- Status Chart -->
+        <div class="col-md-6 col-lg-5">
+            <div class="card p-3 shadow-sm h-100">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Platform Chart -->
+        <div class="col-md-6 col-lg-5">
+            <div class="card p-3 shadow-sm h-100">
+                <canvas id="platformChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Monthly Chart -->
+        <div class="col-md-6 col-lg-5">
+            <div class="card p-3 shadow-sm h-100">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Response Chart -->
+        <div class="col-md-6 col-lg-5">
+            <div class="card p-3 shadow-sm h-100">
+                <canvas id="responseChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+<footer class="bg-dark text-white text-center py-3 mt-5">
+    <div class="container">
+        <small>
+            © 2026 Job Application Tracker | Developed by Yash Waware 🚀
+        </small>
+    </div>
+</footer>
+</body>
+<script th:inline="javascript">
+document.addEventListener("DOMContentLoaded", function() {
+
+    // ===== STATUS DATA =====
+    const applied = /*[[${applied}]]*/ 0;
+    const pending = /*[[${pending}]]*/ 0;
+    const rejected = /*[[${rejected}]]*/ 0;
+    const response = /*[[${response}]]*/ 0;
+
+    // ===== PLATFORM DATA =====
+    const linkedinApplied = /*[[${linkedinApplied}]]*/ 0;
+    const indeedApplied = /*[[${indeedApplied}]]*/ 0;
+    const naukriApplied = /*[[${naukriApplied}]]*/ 0;
+    const otherApplied = /*[[${otherApplied}]]*/ 0;
+
+    const totalPlatform = linkedinApplied + indeedApplied + naukriApplied + otherApplied;
+
+    Chart.register(ChartDataLabels);
+
+    // ===== STATUS BAR CHART =====
+    new Chart(document.getElementById('statusChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Applied', 'Pending', 'Rejected', 'Response'],
+            datasets: [{
+                data: [applied, pending, rejected, response],
+                backgroundColor: [
+                    '#0d6efd',
+                    '#ffc107',
+                    '#dc3545',
+                    '#198754'
+                ],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+    // ===== PLATFORM PIE CHART =====
+    new Chart(document.getElementById('platformChart'), {
+        type: 'pie',
+        data: {
+            labels: ['LinkedIn', 'Indeed', 'Naukri', 'Other'],
+            datasets: [{
+                data: [
+                    linkedinApplied,
+                    indeedApplied,
+                    naukriApplied,
+                    otherApplied
+                ],
+                backgroundColor: [
+                    '#0A66C2',
+                    '#2557A7',
+                    '#f58220',
+                    '#6c757d'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                datalabels: {
+                    color: '#fff',
+                    font: { weight: 'bold', size: 14 },
+                    formatter: function(value) {
+                        if (totalPlatform === 0) return "0%";
+                        return ((value / totalPlatform) * 100).toFixed(1) + "%";
+                    }
+                },
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+});
+// ===== Monthly Chart Test Data =====
+const months = ['Jan','Feb','Mar','Apr'];
+const monthlyCounts = [5,8,12,6];
+
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'line',
+    data: {
+        labels: months,
+        datasets: [{
+            label: 'Applications',
+            data: monthlyCounts,
+            borderColor: '#0d6efd',
+            backgroundColor: 'rgba(13,110,253,0.2)',
+            fill: true,   // ⭐ This makes it Area Chart
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+const platforms = ['LinkedIn','Indeed','Naukri','Other'];
+
+const appliedData = /*[[${appliedData}]]*/ [10,8,6,4];
+const responseData = /*[[${responseData}]]*/ [2,1,3,1];
+
+new Chart(document.getElementById('responseChart'), {
+    type: 'bar',
+    data: {
+        labels: platforms,
+        datasets: [
+            {
+                label: 'Applied',
+                data: appliedData,
+                backgroundColor: '#0d6efd'
+            },
+            {
+                label: 'Response',
+                data: responseData,
+                backgroundColor: '#198754'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            x: { stacked: true },
+            y: { stacked: true, beginAtZero: true }
+        }
+    }
+});
+</script>
+</html>
